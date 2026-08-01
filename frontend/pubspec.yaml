@@ -1,0 +1,23 @@
+name: somio
+description: A minimal Flutter frontend for the Somio anonymous nearby chat backend.
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  provider: ^6.0.0
+  flutter_dotenv: ^5.0.2
+  geolocator: ^10.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
