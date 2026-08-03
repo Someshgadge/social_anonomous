@@ -41,7 +41,8 @@ class AuthService with ChangeNotifier {
     );
     if (response.statusCode == 200) {
       _handle = anonymousHandle;
-      return true;
+      final loginSuccess = await login(email, password);
+      return loginSuccess;
     }
     return false;
   }

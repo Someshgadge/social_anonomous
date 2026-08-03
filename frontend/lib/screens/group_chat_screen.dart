@@ -42,6 +42,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       }),
     );
 
+    if (!mounted) return;
+
     setState(() {
       _loading = false;
       _status = response.statusCode == 200
@@ -50,6 +52,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     });
 
     if (response.statusCode == 200) {
+      if (!mounted) return;
       Navigator.of(context).pop();
     }
   }

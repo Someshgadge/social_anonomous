@@ -11,6 +11,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _handleController = TextEditingController();
@@ -57,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Connect anonymously with nearby friends, groups, and locations.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.onPrimary.withOpacity(0.88),
+                          color: colorScheme.onPrimary.withValues(alpha: 0.88),
                         ),
                   ),
                   const SizedBox(height: 32),
@@ -83,30 +84,74 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                           ),
                           const SizedBox(height: 24),
-                          TextField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
+                          Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextFormField(
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Email',
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'Email is required';
+                                    }
+                                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                        .hasMatch(value.trim())) {
+                                      return 'Enter a valid email address';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 14),
+                                TextFormField(
+                                  controller: _passwordController,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Password',
+                                  ),
+                                  obscureText: true,
+                                  maxLength: 72,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Password is required';
+                                    }
+                                    if (value.length < 8) {
+                                      return 'Password must be at least 8 characters';
+                                    }
+                                    if (value.length > 72) {
+                                      return 'Password cannot exceed 72 characters';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                if (_isRegister) ...[
+                                  const SizedBox(height: 14),
+                                  TextFormField(
+                                    controller: _handleController,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Anonymous handle',
+                                    ),
+                                    validator: (value) {
+                                      if (value == null ||
+                                          value.trim().isEmpty) {
+                                        return 'Anonymous handle is required';
+                                      }
+                                      if (value.trim().length < 3) {
+                                        return 'Handle must be at least 3 characters';
+                                      }
+                                      if (value.trim().length > 32) {
+                                        return 'Handle cannot exceed 32 characters';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          TextField(
-                            controller: _passwordController,
-                            decoration: const InputDecoration(
-                              labelText: 'Password',
-                            ),
-                            obscureText: true,
-                          ),
-                          if (_isRegister) ...[
-                            const SizedBox(height: 14),
-                            TextField(
-                              controller: _handleController,
-                              decoration: const InputDecoration(
-                                labelText: 'Anonymous handle',
-                              ),
-                            ),
-                          ],
                           if (_error != null) ...[
                             const SizedBox(height: 16),
                             Text(
@@ -121,6 +166,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _loading
                                 ? null
                                 : () async {
+                                    if (!_formKey.currentState!.validate()) {
+                                      return;
+                                    }
+
+                                    final navigator = Navigator.of(context);
+
                                     setState(() {
                                       _loading = true;
                                       _error = null;
@@ -128,21 +179,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
                                     final success = _isRegister
                                         ? await authService.register(
-                                            _emailController.text,
+                                            _emailController.text.trim(),
                                             _passwordController.text,
-                                            _handleController.text,
+                                            _handleController.text.trim(),
                                           )
                                         : await authService.login(
-                                            _emailController.text,
+                                            _emailController.text.trim(),
                                             _passwordController.text,
                                           );
+
+                                    if (!mounted) return;
 
                                     setState(() {
                                       _loading = false;
                                     });
 
                                     if (success) {
-                                      Navigator.of(context).pushReplacement(
+                                      navigator.pushReplacement(
                                         MaterialPageRoute(
                                           builder: (_) =>
                                               const DashboardScreen(),

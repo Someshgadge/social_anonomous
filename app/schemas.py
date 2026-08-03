@@ -27,7 +27,7 @@ class ProfileOut(ProfileCreate):
 
 class UserCreate(BaseModel):
     email: Optional[EmailStr] = None
-    password: Optional[str] = Field(None, min_length=8)
+    password: Optional[str] = Field(None, min_length=8, max_length=72)
     anonymous_handle: str = Field(..., min_length=3, max_length=32)
 
 
@@ -41,7 +41,7 @@ class UserOut(BaseModel):
     profile: Optional[ProfileOut] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class LocationUpdate(BaseModel):
@@ -74,7 +74,7 @@ class ChatOut(BaseModel):
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class MessageCreate(BaseModel):
@@ -92,4 +92,4 @@ class MessageOut(BaseModel):
     is_read: bool
 
     class Config:
-        orm_mode = True
+        from_attributes = True

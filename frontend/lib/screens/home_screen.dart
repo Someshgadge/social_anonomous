@@ -31,6 +31,15 @@ class _HomeScreenState extends State<HomeScreen> {
       _error = null;
     });
 
+    if (authService.token == null) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Authentication token is missing. Please log in again.';
+      });
+      return;
+    }
+
     final response = await http.get(
       url.replace(queryParameters: {'radius': '5.0'}),
       headers: {
@@ -50,12 +59,13 @@ class _HomeScreenState extends State<HomeScreen> {
             interests: item['interests'] as String?,
           );
         }));
-    } else {
+    } else if (mounted) {
       setState(() {
         _error = 'Unable to load nearby users right now.';
       });
     }
 
+    if (!mounted) return;
     setState(() {
       _loading = false;
     });
@@ -70,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (response.statusCode == 200) {
       final chatData = jsonDecode(response.body);
       final chatId = chatData['id'] as int;
+      if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) =>
@@ -77,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     } else {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to start chat.')),
       );
@@ -185,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceVariant,
+                  color: theme.colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -245,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openChat(user),
                   ),
                 );
-              }).toList(),
+              }),
             ],
             const SizedBox(height: 16),
             ElevatedButton.icon(

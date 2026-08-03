@@ -23,9 +23,13 @@ class _LocationScreenState extends State<LocationScreen> {
       _status = 'Requesting location…';
     });
 
+    final authService = Provider.of<AuthService>(context, listen: false);
+    final token = authService.token;
+
     final permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
+      if (!mounted) return;
       setState(() {
         _status = 'Location permission denied';
         _sharing = false;
@@ -36,8 +40,14 @@ class _LocationScreenState extends State<LocationScreen> {
     final position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
-    final token = Provider.of<AuthService>(context, listen: false).token;
-    if (token == null) return;
+    if (token == null) {
+      if (!mounted) return;
+      setState(() {
+        _sharing = false;
+        _status = 'Authentication token is missing.';
+      });
+      return;
+    }
 
     final response = await http.put(
       ApiService.endpoint('/api/users/location'),
@@ -49,6 +59,7 @@ class _LocationScreenState extends State<LocationScreen> {
       }),
     );
 
+    if (!mounted) return;
     setState(() {
       _sharing = false;
       _status = response.statusCode == 200

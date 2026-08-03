@@ -24,7 +24,7 @@ class AnonymousNearbyChatApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: colorScheme,
-          scaffoldBackgroundColor: colorScheme.background,
+          scaffoldBackgroundColor: colorScheme.surface,
           appBarTheme: AppBarTheme(
             backgroundColor: colorScheme.primary,
             foregroundColor: colorScheme.onPrimary,
@@ -33,7 +33,7 @@ class AnonymousNearbyChatApp extends StatelessWidget {
           ),
           inputDecorationTheme: InputDecorationTheme(
             filled: true,
-            fillColor: colorScheme.surfaceVariant,
+            fillColor: colorScheme.surfaceContainerHighest,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 18,
               vertical: 16,

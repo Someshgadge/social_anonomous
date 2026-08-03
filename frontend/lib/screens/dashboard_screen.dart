@@ -56,7 +56,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               icon: const Icon(Icons.refresh_rounded),
               onPressed: () {
                 final discoverState = DiscoverTab.of(context);
-                discoverState?._fetchNearby();
+                discoverState?.fetchNearby();
               },
               tooltip: 'Refresh nearby users',
             ),
@@ -84,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      backgroundColor: colorScheme.background,
+      backgroundColor: colorScheme.surface,
     );
   }
 
@@ -104,21 +104,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 class DiscoverTab extends StatefulWidget {
   const DiscoverTab({super.key});
 
-  static _DiscoverTabState? of(BuildContext context) {
-    return context.findAncestorStateOfType<_DiscoverTabState>();
+  static DiscoverTabState? of(BuildContext context) {
+    return context.findAncestorStateOfType<DiscoverTabState>();
   }
 
   @override
-  State<DiscoverTab> createState() => _DiscoverTabState();
+  State<DiscoverTab> createState() => DiscoverTabState();
 }
 
-class _DiscoverTabState extends State<DiscoverTab>
+class DiscoverTabState extends State<DiscoverTab>
     with AutomaticKeepAliveClientMixin {
   final List<NearbyUser> _nearbyUsers = [];
   bool _loading = false;
   String? _error;
 
-  Future<void> _fetchNearby() async {
+  Future<void> fetchNearby() async {
     final authService = Provider.of<AuthService>(context, listen: false);
     final url = Uri.parse('${dotenv.env['API_BASE_URL']}/api/users/nearby');
 
@@ -163,6 +163,7 @@ class _DiscoverTabState extends State<DiscoverTab>
     if (response.statusCode == 200) {
       final chatData = jsonDecode(response.body);
       final chatId = chatData['id'] as int;
+      if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) =>
@@ -180,7 +181,7 @@ class _DiscoverTabState extends State<DiscoverTab>
   @override
   void initState() {
     super.initState();
-    _fetchNearby();
+    fetchNearby();
   }
 
   @override
@@ -189,14 +190,14 @@ class _DiscoverTabState extends State<DiscoverTab>
     final theme = Theme.of(context);
 
     return RefreshIndicator(
-      onRefresh: _fetchNearby,
+      onRefresh: fetchNearby,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceVariant,
+              color: theme.colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -311,7 +312,7 @@ class _DiscoverTabState extends State<DiscoverTab>
                   onTap: () => _openChat(user),
                 ),
               );
-            }).toList(),
+            }),
         ],
       ),
     );

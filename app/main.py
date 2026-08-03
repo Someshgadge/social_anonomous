@@ -10,9 +10,10 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Anonymous Nearby Chat API", version="1.0")
 
+allowed_origins = [origin.strip() for origin in settings.allowed_origins.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in settings.allowed_origins.split(',')],
+    allow_origins=allowed_origins or ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
